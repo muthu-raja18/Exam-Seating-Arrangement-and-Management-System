@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Hall & Student Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --dark: #1b263b;
+            --light: #f8f9fa;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #560bad;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 20px rgba(0,0,0,0.1), 0 6px 6px rgba(0,0,0,0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7ff;
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, var(--dark), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            height: 100vh;
+            overflow-y: auto;
+            position: sticky;
+            top: 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h3 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h3::before {
+            content: "🎓";
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            gap: 10px;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 3px solid var(--primary-light);
+        }
+
+        .submenu {
+            display: none;
+            padding-left: 20px;
+            background: rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .submenu.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .submenu a {
+            font-size: 0.9rem;
+            padding: 10px 20px 10px 30px;
+            position: relative;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background-color: var(--light);
+            transition: var(--transition);
+        }
+
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--radius-sm);
+            font-family: 'Poppins', sans-serif;
+            transition: var(--transition);
+            background-color: #f8f9fa;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            background-color: white;
+        }
+
+        .download-options {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .download-all-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+
+        .download-all-btn:hover {
+            background: #45a049;
+        }
+
+        .download-all-btn i {
+            margin-right: 8px;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            margin-right: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        button:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: var(--shadow-sm);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .seating-grid {
+            display: grid;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .seat {
+            position: relative;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .seat-id {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #555;
+            text-align: center;
+            background: rgba(0,0,0,0.05);
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .seat input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .student-dept {
+            font-size: 0.8rem;
+            color: #666;
+            text-align: center;
+        }
+
+        .seat:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .occupied {
+            background-color: rgba(76, 201, 240, 0.1);
+            border-left: 4px solid var(--success);
+        }
+
+        .empty {
+            background-color: rgba(248, 150, 30, 0.1);
+            border-left: 4px solid var(--warning);
+        }
+
+        .empty-seat {
+            color: #999;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 5px 0;
+            text-align: center;
+        }
+
+        .welcome-section {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: var(--radius-md);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .welcome-section h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .welcome-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Exam Management</h3>
+        </div>
+        <a href="#" onclick="toggleSubmenu('examHallSubmenu')">
+            <span>🏛️</span> Exam Hall
+            <span style="margin-left: auto;">▼</span>
+        </a>
+        <div class="submenu" id="examHallSubmenu">
+            <a href="#" onclick="showSection('add')">Add Exam Hall</a>
+            <a href="#" onclick="showSection('view')">View Exam Halls</a>
+            <a href="#" onclick="showSection('delete')">Delete Exam Hall</a>
+        </div>
+       
+        <a href="#" onclick="toggleSubmenu('studentSubmenu')">
+            <span>👨‍🎓</span> Student Details
+            <span style="margin-left: auto;">▼</span>
+        </a>
+        <div class="submenu" id="studentSubmenu">
+            <a href="#" onclick="showSection('upload')">Upload Students</a>
+            <a href="#" onclick="showSection('viewStudents')">View Students</a>
+        </div>
+       
+        <a href="#" onclick="toggleSubmenu('seatingSubmenu')">
+            <span>🪑</span> Seating Arrangement
+            <span style="margin-left: auto;">▼</span>
+        </a>
+        <div class="submenu" id="seatingSubmenu">
+            <a href="#" onclick="showSection('assign')">Assign Students</a>
+            <a href="#" onclick="showSection('viewEdit')">View & Edit</a>
+            <a href="#" onclick="showSection('download')">Download</a>
+        </div>
+        <div class="logout-btn">
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="content" id="main-content">
+        <div class="content-container">
+            <div class="welcome-section">
+                <h2>Welcome to Exam Hall Management</h2>
+                <p>Efficiently manage exam halls, student data, and seating arrangements in one place</p>
+            </div>
+
+            <div class="card">
+                <h3>Quick Actions</h3>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button onclick="showSection('add')">
+                        <span>➕</span> Add Hall
+                    </button>
+                    <button onclick="showSection('upload')">
+                        <span>📤</span> Upload Students
+                    </button>
+                    <button onclick="showSection('assign')">
+                        <span>🪑</span> Create Arrangement
+                    </button>
+                </div>
+            </div>
+
+            <div class="card" id="dynamic-content">
+                <h3>Select an option from the left menu.</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function logout() {
+            window.location.href = 'http://localhost:5000/';
+        }
+    </script>
+
+    <script>
+        let halls = [];
+        let students = [];
+        let seatingArrangements = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+        });
+
+        function updateStats() {
+   
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show';
+            toast.classList.add(type);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function toggleSubmenu(id) {
+            const submenu = document.getElementById(id);
+            submenu.classList.toggle('active');
+ 
+            document.querySelectorAll('.submenu').forEach(menu => {
+                if (menu.id !== id && menu.classList.contains('active')) {
+                    menu.classList.remove('active');
+                }
+            });
+        }
+
+        function showSection(section) {
+    const content = document.getElementById("dynamic-content");
+    
+            if (section === "add") {
+                content.innerHTML = `
+                    <h3>Add Exam Hall</h3>
+                    <div class="form-group">
+                        <label>Hall Name:</label>
+                        <input type="text" id="hall-name" placeholder="Enter hall name">
+                    </div>
+                    <div class="form-group">
+                        <label>Floor:</label>
+                        <select id="hall-floor">
+                            <option value="Ground">Ground Floor</option>
+                            <option value="1">First Floor</option>
+                            <option value="2">Second Floor</option>
+                            <option value="3">Third Floor</option>
+                            <option value="4">Fourth Floor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rows:</label>
+                        <input type="number" id="hall-rows" placeholder="Number of rows">
+                    </div>
+                    <div class="form-group">
+                    <label>Columns:</label>
+                    <input type="number" id="hall-columns" placeholder="Number of columns">
+                    </div>
+                    <button onclick="addExamHall()">Submit</button>
+                `;
+            }
+            else if (section === "view") {
+                let hallList = "<h3>View Exam Halls</h3><table><tr><th>Hall Name</th><th>Floor</th><th>Rows</th><th>Columns</th></tr>";
+                halls.forEach(hall => {
+                    hallList += `<tr>
+                        <td>${hall.name}</td>
+                        <td>${hall.floor}</td>
+                        <td>${hall.rows}</td>
+                        <td>${hall.columns}</td>
+                    </tr>`;
+                });
+                hallList += halls.length === 0 ? "<tr><td colspan='4'>No halls added yet.</td></tr>" : "";
+                hallList += "</table>";
+                content.innerHTML = hallList;
+            }
+            else if (section === "delete") {
+                let deleteOptions = "<h3>Delete Exam Hall</h3>";
+                if (halls.length > 0) {
+                    halls.forEach((hall, index) => {
+                        deleteOptions += `<p>${hall.name} <button onclick="deleteExamHall(${index})">Delete</button></p>`;
+                    });
+                } else {
+                    deleteOptions += "<p>No halls available to delete.</p>";
+                }
+                content.innerHTML = deleteOptions;
+            }
+            else if (section === "upload") {
+                content.innerHTML = `
+                    <h3>Upload Student PDF</h3>
+                    <form id="pdf-upload-form" enctype="multipart/form-data">
+                        <input type="file" name="file" accept="application/pdf" required>
+                        <button type="button" onclick="uploadPDF()">Upload and Process</button>
+                    </form>
+                    <div id="upload-status"></div>
+                `;
+            }
+            else if (section === "viewStudents") {
+                let studentList = "<h3>View Students</h3>";
+                
+                if (students.length === 0) {
+                    studentList += "<p>No student data available. Please upload a PDF first.</p>";
+                } else {
+                    studentList += `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Register Number</th>
+                                    <th>Subject Name</th>
+                                    <th>Branch Name</th>
+                                    <th>Session</th>
+                                    <th>Exam Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${students.map(student => `
+                                    <tr>
+                                        <td>${student.register_number || ''}</td>
+                                        <td>${student.subject_name || ''}</td>
+                                        <td>${student.branch_name || ''}</td>
+                                        <td>${student.session || ''}</td>
+                                        <td>${student.exam_date || ''}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+                
+                content.innerHTML = studentList;
+            }
+            else if (section === "assign") {
+                // Get unique floors from halls
+                const uniqueFloors = [...new Set(halls.map(hall => hall.floor))];
+        
+                let assignForm = `<h3>Assign Students to Exam Hall</h3>
+                    <div class="form-group">
+                        <label>Select Floor:</label>
+                        <select id="assign-floor" onchange="filterHallsByFloor()">
+                            <option value="">All Floors</option>
+                            ${uniqueFloors.map(floor => `<option value="${floor}">${floor}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Exam Hall:</label>
+                        <select id="assign-hall">
+                            ${halls.map(hall => `<option value="${hall.name}" data-floor="${hall.floor}">${hall.name} (Floor ${hall.floor})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Starting Register Number:</label>
+                        <input type="text" id="start-reg">
+                    </div>
+                    <div class="form-group">
+                        <label>Ending Register Number:</label>
+                        <input type="text" id="end-reg">
+                    </div>
+                    <div class="form-group">
+                        <label>Department:</label>
+                        <input type="text" id="dept">
+                    </div>
+                    <button onclick="assignStudents()">Assign Students</button>`;
+       
+                content.innerHTML = assignForm;
+            }
+            else if (section === "viewEdit") {
+            let viewEditContent = "<h3>View/Edit Seating Arrangements</h3>";
+   
+            if (seatingArrangements.length === 0) {
+                viewEditContent += "<p>No seating arrangements created yet.</p>";
+            } else {
+                // Add floor filter
+                const uniqueFloors = [...new Set(seatingArrangements.map(a => a.floor))];
+                viewEditContent += `
+                    <div class="form-group">
+                        <label>Filter by Floor:</label>
+                        <select id="filter-floor" onchange="filterSeatingByFloor()">
+                            <option value="">All Floors</option>
+                            ${uniqueFloors.map(floor => `<option value="${floor}">${floor}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+
+                seatingArrangements.forEach((arrangement, index) => {
+                    viewEditContent += `<h4>${arrangement.hallName} (Floor ${arrangement.floor})</h4>`;
+           
+                    // Create a grid layout for the seating
+                    viewEditContent += `<div class="seating-grid" style="grid-template-columns: repeat(${arrangement.columns}, 1fr)">`;
+           
+            for (let row = 0; row < arrangement.rows; row++) {
+                for (let col = 0; col < arrangement.columns; col++) {
+                    const seatIndex = row * arrangement.columns + col;
+                    const student = arrangement.students[seatIndex] || null;
+                    const rowLetter = String.fromCharCode(65 + row); // A, B, C, etc.
+                    const seatNumber = col + 1;
+                    const seatId = `${rowLetter}${seatNumber}`;
+                   
+                    viewEditContent += `
+                        <div class="seat ${student ? 'occupied' : 'empty'}">
+                            <div class="seat-id">${seatId}</div>
+                            <input type="text"
+                                   placeholder="Reg. No."
+                                   value="${student ? student.regNo : ''}"
+                                   onchange="updateSeat(${index}, ${row}, ${col}, this.value)">
+                            ${student ? `<div class="student-dept">${student.department}</div>` : '<div class="empty-seat">-</div>'}
+                        </div>
+                        
+                    `;
+                }
+            }
+           
+            viewEditContent += `</div><br>`;
+        });
+    }
+   
+    content.innerHTML = viewEditContent;
+}
+else if (section === "download") {
+    let downloadContent = "<h3>Download Seating Arrangements</h3>";
+   
+    if (seatingArrangements.length === 0) {
+        downloadContent += "<p>No seating arrangements to download.</p>";
+    } else {
+        downloadContent += `
+            <div class="download-options">
+                <button onclick="downloadAllSeating()" class="download-all-btn">
+                    <i class="fas fa-download"></i> Download All Halls (Single PDF)
+                </button>
+                <p>Or select individual halls below:</p>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hall Name</th>
+                        <th>Floor</th>
+                        <th>Rows</th>
+                        <th>Columns</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${seatingArrangements.map((arrangement, index) => `
+                        <tr>
+                            <td>${arrangement.hallName}</td>
+                            <td>${arrangement.floor || 'N/A'}</td>
+                            <td>${arrangement.rows}</td>
+                            <td>${arrangement.columns}</td>
+                            <td><button onclick="downloadSeatingPDF(${index})">Download PDF</button></td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+   
+    content.innerHTML = downloadContent;
+}
+        }
+
+        function addExamHall() {
+            const name = document.getElementById("hall-name").value;
+            const floor = document.getElementById("hall-floor").value;
+            const rows = document.getElementById("hall-rows").value;
+            const columns = document.getElementById("hall-columns").value;
+
+            if (name && floor && rows && columns) {
+                halls.push({ 
+                    name, 
+                    floor,
+                    rows, 
+                    columns 
+                });
+                showToast("Exam hall added successfully!");
+                showSection("view");
+            } else {
+                showToast("Please fill in all fields.", 'error');
+            }
+        }
+        function deleteExamHall(index) {
+            halls.splice(index, 1);
+            showToast("Exam hall deleted.");
+            showSection("delete");
+        }
+
+        async function uploadPDF() {
+            const fileInput = document.querySelector('input[type="file"]');
+            const statusDiv = document.getElementById('upload-status');
+            
+            if (fileInput.files.length === 0) {
+                statusDiv.innerHTML = '<div class="error">Please select a PDF file.</div>';
+                return;
+            }
+
+            statusDiv.innerHTML = '<div>Processing PDF... Please wait.</div>';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = '<div class="success">PDF processed successfully!</div>';
+                    await loadStudentData();
+                } else {
+                    statusDiv.innerHTML = `<div class="error">${result.message || 'Error processing PDF'}</div>`;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function filterHallsByFloor() {
+            const floorSelect = document.getElementById("assign-floor");
+            const hallSelect = document.getElementById("assign-hall");
+            const selectedFloor = floorSelect.value;
+    
+            // Clear existing options
+            hallSelect.innerHTML = '';
+    
+            // Add filtered options
+            halls.forEach(hall => {
+                if (!selectedFloor || hall.floor === selectedFloor) {
+                    const option = document.createElement("option");
+                    option.value = hall.name;
+                    option.textContent = `${hall.name} (Floor ${hall.floor})`;
+                    option.dataset.floor = hall.floor;
+                    hallSelect.appendChild(option);
+                }
+            });
+        }
+
+        function filterSeatingByFloor() {
+            const floorSelect = document.getElementById("filter-floor");
+            const selectedFloor = floorSelect.value;
+            const contentDiv = document.getElementById("dynamic-content");
+    
+            // Rebuild the viewEdit content with filtered arrangements
+            let filteredContent = "<h3>View/Edit Seating Arrangements</h3>";
+    
+            if (seatingArrangements.length === 0) {
+                filteredContent += "<p>No seating arrangements created yet.</p>";
+            } else {
+                // Get unique floors again (in case new arrangements were added)
+                const uniqueFloors = [...new Set(seatingArrangements.map(a => a.floor || 'Unknown'))];
+        
+                // Add the floor filter dropdown (keeping the selected value)
+                filteredContent += `
+                    <div class="form-group">
+                        <label>Filter by Floor:</label>
+                        <select id="filter-floor" onchange="filterSeatingByFloor()">
+                            <option value="">All Floors</option>
+                            ${uniqueFloors.map(floor => 
+                                `<option value="${floor}" ${floor === selectedFloor ? 'selected' : ''}>${floor}</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+                `;
+        
+                // Filter and display arrangements
+                const filteredArrangements = selectedFloor ? 
+                    seatingArrangements.filter(a => a.floor === selectedFloor) : 
+                    seatingArrangements;
+            
+                if (filteredArrangements.length === 0) {
+                    filteredContent += `<p>No seating arrangements found for floor ${selectedFloor}.</p>`;
+                } else {
+                    filteredArrangements.forEach((arrangement, index) => {
+                        // Find the original index for updateSeat to work correctly
+                        const originalIndex = seatingArrangements.findIndex(a => 
+                            a.hallName === arrangement.hallName && 
+                            a.rows === arrangement.rows && 
+                            a.columns === arrangement.columns
+                        );
+                        filteredContent += createSeatingArrangementHTML(arrangement, originalIndex);
+                    });
+                }
+            }
+    
+            contentDiv.innerHTML = filteredContent;
+        }
+
+        function assignStudents() {
+            const hallName = document.getElementById("assign-hall").value;
+            const hallFloor = document.querySelector('#assign-hall option:checked').dataset.floor;
+            const startReg = document.getElementById("start-reg").value;
+            const endReg = document.getElementById("end-reg").value;
+            const dept = document.getElementById("dept").value;
+
+            if (!hallName || !startReg || !endReg || !dept) {
+                showToast("Please fill in all fields.", 'error');
+                return;
+            }
+
+            // Find the hall details
+            const hall = halls.find(h => h.name === hallName);
+            if (!hall) {
+                showToast("Exam hall not found.", 'error');
+                return;
+            }
+
+            // Filter students based on criteria
+            const filteredStudents = students.filter(student =>
+                student.register_number >= startReg &&
+                student.register_number <= endReg &&
+                student.branch_name === dept
+            );
+
+            if (filteredStudents.length === 0) {
+                showToast("No students match the criteria.", 'error');
+                return;
+            }
+
+            // Check if we already have an arrangement for this hall
+            let arrangementIndex = seatingArrangements.findIndex(a => a.hallName === hallName);
+            let existingArrangement = null;
+            let availableSeats = 0;
+    
+            if (arrangementIndex >= 0) {
+                // Hall already has an arrangement - find empty seats
+                existingArrangement = seatingArrangements[arrangementIndex];
+                availableSeats = existingArrangement.students.filter(s => s === null).length;
+        
+                if (availableSeats === 0) {
+                    showToast(`Exam hall ${hallName} is full!`, 'error');
+                    return;
+                }
+        
+                if (filteredStudents.length > availableSeats) {
+                    showToast(`Only ${availableSeats} seats available in ${hallName}. Cannot add ${filteredStudents.length} students.`, 'error');
+                    return;
+                }
+            } else {
+                // New arrangement for this hall
+                const totalSeats = hall.rows * hall.columns;
+                if (filteredStudents.length > totalSeats) {
+                    showToast(`Not enough seats in ${hallName}. Needs ${totalSeats} seats but ${filteredStudents.length} students selected.`, 'error');
+                    return;
+                }
+        
+                // Create new seating arrangement with floor information
+                existingArrangement = {
+                    hallName: hall.name,
+                    floor: hall.floor,  // Add floor information
+                    rows: parseInt(hall.rows),
+                    columns: parseInt(hall.columns),
+                    students: Array(totalSeats).fill(null)
+                };
+                arrangementIndex = seatingArrangements.length;
+                seatingArrangements.push(existingArrangement);
+                availableSeats = totalSeats;
+            }
+
+            // Check if this is the first assignment to the hall
+            const isFirstAssignment = existingArrangement.students.every(s => s === null);
+            let studentsAssigned = 0;
+
+    if (isFirstAssignment) {
+        const customPattern = [
+            // Column 0
+            {row: 0, col: 0},  // A1
+            {row: 2, col: 0},  // C1
+            {row: 4, col: 0},  // E1
+            
+            // Column 1
+            {row: 1, col: 1},  // B2
+            {row: 3, col: 1},  // D2
+            
+            // Column 2
+            {row: 0, col: 2},  // A3
+            {row: 2, col: 2},  // C3
+            {row: 4, col: 2},  // E3
+            
+            // Column 3
+            {row: 1, col: 3},  // B4
+            {row: 3, col: 3},  // D4
+            
+            // Column 4
+            {row: 0, col: 4},  // A5
+            {row: 2, col: 4},  // C5
+            {row: 4, col: 4}   // E5
+        ];
+
+        // Assign students following the custom pattern
+        for (const seat of customPattern) {
+            if (studentsAssigned >= filteredStudents.length) break;
+            if (seat.row < existingArrangement.rows && seat.col < existingArrangement.columns) {
+                const seatIndex = seat.row * existingArrangement.columns + seat.col;
+                existingArrangement.students[seatIndex] = {
+                    regNo: filteredStudents[studentsAssigned].register_number,
+                    department: filteredStudents[studentsAssigned].branch_name
+                };
+                studentsAssigned++;
+            }
+        }
+    } else {
+        // Subsequent assignments - fill remaining seats column-wise
+        for (let col = 0; col < existingArrangement.columns && studentsAssigned < filteredStudents.length; col++) {
+            for (let row = 0; row < existingArrangement.rows && studentsAssigned < filteredStudents.length; row++) {
+                const seatIndex = row * existingArrangement.columns + col;
+                if (existingArrangement.students[seatIndex] === null) {
+                    existingArrangement.students[seatIndex] = {
+                        regNo: filteredStudents[studentsAssigned].register_number,
+                        department: filteredStudents[studentsAssigned].branch_name
+                    };
+                    studentsAssigned++;
+                }
+            }
+        }
+    }
+
+    // Save to server
+    saveSeatingArrangements();
+    
+    showToast(`Assigned ${studentsAssigned} students to ${hallName} (${availableSeats - studentsAssigned} seats remaining)`, 'success');
+    showSection("viewEdit");
+}
+
+        async function saveSeatingArrangements() {
+            try {
+                const response = await fetch('/save_seating', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(seatingArrangements)
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    console.error('Error saving seating arrangements:', result.message);
+                }
+            } catch (error) {
+                console.error('Error saving seating arrangements:', error);
+            }
+        }
+
+        function updateSeat(arrangementIndex, row, col, regNo) {
+            const seatIndex = row * seatingArrangements[arrangementIndex].columns + col;
+           
+            if (regNo === "") {
+                seatingArrangements[arrangementIndex].students[seatIndex] = null;
+                saveSeatingArrangements();
+                return;
+            }
+
+            // Find the student with this regNo
+            const student = students.find(s => s.register_number === regNo);
+            if (student) {
+                seatingArrangements[arrangementIndex].students[seatIndex] = {
+                    regNo: student.register_number,
+                    department: student.branch_name
+                };
+                saveSeatingArrangements();
+            } else {
+                showToast("Student with this registration number not found.", 'error');
+                // Reset the input
+                document.querySelector(`.seating-grid input[value="${regNo}"]`).value = "";
+            }
+        }
+
+        function downloadSeatingPDF(arrangementIndex) {
+            window.location.href = `/download_seating/${arrangementIndex}`;
+        }
+
+        function downloadAllSeating() {
+    window.location.href = '/download_all_seating';
+}
+
+        // Load initial data when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadStudentData();
+            await loadSeatingData();
+        });
+
+        async function loadStudentData() {
+            try {
+                const response = await fetch('/get_student_data');
+                if (response.ok) {
+                    students = await response.json();
+                }
+            } catch (error) {
+                console.error('Error loading student data:', error);
+            }
+        }
+
+        async function loadSeatingData() {
+            try {
+                const response = await fetch('/get_seating_data');
+                if (response.ok) {
+                    seatingArrangements = await response.json();
+                }
+            } catch (error) {
+                console.error('Error loading seating data:', error);
+            }
+        }
+        
+    </script>
+
+</body>
+</html>
